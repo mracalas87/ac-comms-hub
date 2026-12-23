@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School comms hub demo</title>
+<meta name="claude:search" content="A demo parent dashboard for school communications with made-up posts. Filter by phase or team, view dates by day, week or month, and add a post that appears in the calendar. Glass style design.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f4fbff;--soft:#b9d0dc;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.18);--hi:#7ff0d2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 Manrope,system-ui,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(60% 45% at 0 0,#14555f 0,transparent 70%),radial-gradient(50% 45% at 100% 100%,#1f3f86 0,transparent 70%),#081522;background-attachment:fixed}
+.g{background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:12px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#0a2233;border-color:var(--ink);font-weight:700}
+:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;max-width:1100px;margin:auto;padding:12px;min-height:100vh}
+#pages{display:flex;flex-direction:column;gap:4px;padding:10px 8px;position:sticky;top:12px;height:calc(100vh - 24px)}
+#pages strong{padding:4px 8px 12px;font-size:13px}#pages button{border:0;text-align:left;display:flex;gap:10px;align-items:center;padding:9px 10px}
+#pages svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{display:flex;flex-direction:column;gap:10px;min-width:0}
+h1{font-size:20px;font-weight:800}h2{font-size:15px;margin-bottom:8px}
+.soft{color:var(--soft);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.between{justify-content:space-between}
+#filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+#filters button{display:flex;align-items:center;gap:8px;text-align:left;padding:8px;border-radius:14px;font-size:12px;font-weight:500;line-height:1.2;border:1px solid var(--line);background:transparent;color:var(--ink)}
+#filters button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 24%,transparent);border-color:var(--c);color:var(--ink);box-shadow:0 0 14px color-mix(in srgb,var(--c) 35%,transparent)}
+.orb{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid var(--c);color:var(--c);font-size:14px}
+[aria-pressed=true] .orb{background:var(--c);color:#0a2233}
+#kids{margin:10px 0 4px}#kids button{border-radius:999px}
+#dots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:3px}
+summary{cursor:pointer;font-size:13px}details .row{margin-top:8px}
+.tile{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+#pages button[data-p="Account"]{margin-top:auto}
+#account .tile{align-items:center}#account input{width:18px;height:18px;margin:0}#account select{width:auto;margin:0}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}.shots img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px}.lnk{display:block;color:var(--hi);overflow-wrap:anywhere;margin-top:4px}
+#menu{justify-content:center}
+.app.shut{grid-template-columns:44px minmax(0,1fr)!important}.shut #pages{padding-left:4px;padding-right:4px}.shut #pages strong,.shut #pages button[data-p]{display:none}.shut #pages{height:auto;align-self:start}
+@media(max-width:640px){.app{grid-template-columns:58px minmax(0,1fr);gap:8px;padding:8px}#pages{padding:8px 4px;top:8px;height:calc(100vh - 16px)}#pages strong{display:none}#pages button{flex-direction:column;gap:3px;font-size:9px;padding:8px 0;text-align:center}}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.cell{border-radius:8px;padding:4px;min-height:70px;text-align:left;display:block;overflow:hidden}
+.cell.off{opacity:.45}.cell.shut{background:rgba(125,135,145,.38);color:#aeb9c1;border-color:transparent}.cell.shut.sel{border-color:var(--hi)}.key{display:inline-block;width:11px;height:11px;border-radius:3px;background:rgba(125,135,145,.6);margin-right:5px}.cell.sel{border-color:var(--hi);border-width:2px}
+.chip{display:block;font-size:11px;border-left:3px solid var(--c);background:rgba(255,255,255,.1);padding:0 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:560px){.cell{min-height:44px;padding:2px}.chip{height:5px;font-size:0;border:0;background:var(--c);border-radius:3px}}
+.msg{white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.msg.open{display:block}.more{border:0;padding:4px 0;color:var(--hi);font-weight:700;font-size:12px}
+.ev{border-left:4px solid var(--c);background:rgba(255,255,255,.07);border-radius:4px 12px 12px 4px;padding:8px 12px;margin-top:8px}
+.day h3{font-size:12px;color:var(--soft);margin-top:14px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:4px}
+label{font-size:12px;color:var(--soft);display:block;margin-top:8px}fieldset{border:0;margin-top:8px}legend{font-size:12px;color:var(--soft)}fieldset button{margin:4px 4px 0 0;font-size:12px}
+</style></head><body><div class="app">
+<nav class="g" id="pages" aria-label="Sections"><strong>School hub</strong></nav>
+<main>
+<div class="soft" style="margin-top:4px">Concept demo, not an official school service</div>
+<div class="row between"><h1 id="title">Posts</h1><button id="new">Add post</button></div>
+<div class="soft" id="viewing"></div>
+<details class="g" id="feeds"><summary>Feeds <span class="soft" id="count"></span><span id="dots"></span></summary><div class="row" id="kids" aria-label="I need to see"><span class="soft">I need to see</span></div><div id="filters" aria-label="Show posts from"></div></details>
+<section class="g" id="form" hidden><h2>New post</h2><form id="pf">
+<label for="t">Title<input id="t" required></label><label for="m">Message<textarea id="m" rows="2"></textarea></label>
+<div class="row"><label for="d" style="flex:1">Date<input type="date" id="d" required value="2027-01-13"></label><label for="h" style="flex:1">Time<input type="time" id="h" required value="09:00"></label></div>
+<label for="ln">Link (optional)<input type="url" id="ln" placeholder="https://"></label>
+<label for="ph">Photos (optional, up to 4)<input type="file" id="ph" accept="image/*" multiple></label><div class="soft">Only add photos of pupils with parental consent.</div>
+<fieldset><legend>Who is it for?</legend><span id="aud"></span></fieldset>
+<p id="err" class="soft" aria-live="polite" style="color:#ffc2c2"></p><button type="submit" aria-pressed="true">Publish to feed and calendar</button></form></section>
+<section class="g" id="main"><div class="row between"><h2 id="label" aria-live="polite" style="margin:0"></h2><div class="row"><button id="prev" aria-label="Previous">‹</button><button id="home">Start</button><button id="next" aria-label="Next">›</button></div></div>
+<div class="row" id="views" style="margin-top:8px"></div><div id="cal"></div>
+<div class="soft" style="margin-top:8px"><span class="key"></span>No school (weekends and example holidays)</div></section>
+<section class="g" id="child" hidden><label for="me" style="margin:0">Show feeds for<select id="me"><option value="1A">Mia (1A)</option><option value="4B">Leo (4B)</option><option value="1A,4B">Both children</option></select></label><div id="kidlist"></div><div class="soft" style="margin-top:8px">Demo only. In the real app these details would come from iSAMS.</div></section>
+<section class="g" id="account" hidden><h2>Demo parent</h2><div class="soft">parent@example.com</div>
+<label class="tile" for="n1">Urgent alerts (always on)<input type="checkbox" id="n1" checked disabled></label>
+<label class="tile" for="n2">Email me new posts<input type="checkbox" id="n2" checked></label>
+<label class="tile" for="n3">Weekly summary<input type="checkbox" id="n3"></label>
+<label class="tile" for="lang">Language<select id="lang"><option>English</option><option>Português</option></select></label>
+<div class="soft" style="margin-top:8px">Demo only. These settings are not saved and no messages are sent.</div></section>
+<section class="g" id="platforms" hidden><div class="soft">Quick links. Other web addresses still to be added.</div><div id="plist"></div></section>
+<section class="g" id="ai" hidden><div class="soft">Demo only. Keyword search of made-up school documents and your posts. No AI is connected.</div>
+<div class="row" id="sugg" style="margin-top:8px"></div><form id="ask"><label for="q">Ask about a date or event<input id="q" placeholder="e.g. uniform" required></label><button type="submit" style="margin-top:8px">Search posts</button></form><div id="ans" aria-live="polite"></div><h2 style="margin-top:14px">Loaded documents</h2><div id="docs"></div></section>
+<div class="soft">Made-up posts for demonstration.</div>
+</main></div>
+<script>
+const G={"Whole school":"#ffd166","Management":"#ff8fa3","EY":"#f7a8ff","KS1":"#7ff0d2","KS2":"#7cc4ff","KS3":"#b7a6ff","Primary":"#a8e66a","Secondary":"#ffab73","Specialists":"#6ee7f2","Form 1A":"#ff9ecb","Form 4B":"#c6f26b"};
+const P=(a,d,h,t,m)=>({a,d,h,t,m});
+let posts=[P(["Whole school"],"2027-01-04","08:15","Term begins","Gates open at 08:00."),P(["KS1","Specialists"],"2027-01-08","14:00","Swimming starts","Bring kit every Friday."),P(["Management"],"2027-01-11","17:30","Head's coffee evening","Questions welcome."),P(["EY"],"2027-01-12","08:30","Stay and play","Join the class for 30 minutes."),P(["KS2"],"2027-01-13","09:00","Science museum trip","Packed lunch needed."),P(["Primary"],"2027-01-13","15:30","Club sign-ups open","Places are limited."),P(["KS3","Secondary"],"2027-01-20","18:00","Options evening","Meet subject leads."),P(["Primary"],"2027-01-15","16:00","Weekly update from the Primary Head (demo)","Dear families,\nThank you for a positive start to term.\n\nThis week: Year 2 began their local history project and clubs sign-ups opened.\n\nNext week: please check PE kits are named and reading records come in daily.\n\nHave a lovely weekend,\nHead of Primary"),P(["Form 1A"],"2027-01-12","08:30","1A: library books back","Form tutor note. Please return library books on Tuesday."),P(["Form 1A"],"2027-01-19","08:30","1A: show and tell","Bring one small item from home."),P(["Form 4B"],"2027-01-14","08:30","4B: class assembly","Form tutor note. Parents of 4B are welcome."),P(["Specialists"],"2027-01-28","17:00","Music showcase","All welcome in the hall."),P(["KS1"],"2027-02-03","09:30","Year 2 assembly","Parents invited.")];
+const on=new Set(["Whole school","KS1","KS2","Specialists"]),pick=new Set(["Whole school"]);
+const START=new Date(2027,0,13);let cur=new Date(START),view="Month",page="Posts";
+const $=i=>document.getElementById(i),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,0)}-${String(d.getDate()).padStart(2,0)}`;
+const fmt=(d,o)=>d.toLocaleDateString("en-GB",o),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),monday=d=>add(d,-((d.getDay()+6)%7));
+const EXAMPLE=[["2026-12-19","2027-01-03","Christmas break"],["2027-02-08","2027-02-10","Carnival break"],["2027-03-26","2027-04-09","Easter break"]];
+let gClosed=[];
+const closed=d=>{const k=iso(d),h=[...EXAMPLE,...gClosed].find(x=>k>=x[0]&&k<=x[1]);return h?h[2]:d.getDay()%6===0?"Weekend":""};
+const mine=()=>posts.filter(p=>p.a.includes("Whole school")||p.a.some(x=>on.has(x))||p.a.includes("Primary")&&["EY","KS1","KS2"].some(x=>on.has(x))).sort((a,b)=>(a.d+a.h).localeCompare(b.d+b.h));
+function toggle(box,name,set,label,lock){const b=el("button",null,label);b.type="button";b.setAttribute("aria-pressed",set.has(name));b.style.borderColor=G[name];b.onclick=()=>{if(lock)return;set.has(name)?set.delete(name):set.add(name);b.setAttribute("aria-pressed",set.has(name));draw()};box.append(b)}
+const MARK={"Whole school":"★","Management":"◆","EY":"✿","KS1":"1","KS2":"2","KS3":"3","Primary":"▲","Secondary":"■","Specialists":"♪","Form 1A":"1A","Form 4B":"4B"};
+function tile(n,lock){const b=el("button");b.type="button";b.dataset.n=n;b.style.setProperty("--c",G[n]);const o=el("span","orb",MARK[n]);o.setAttribute("aria-hidden","true");const t=el("span",null,n);if(lock)t.append(el("div","soft",n.startsWith("Form")?"Your child's form":"Always on"));b.append(o,t);b.setAttribute("aria-pressed",on.has(n));b.onclick=()=>{if(lock)return;on.has(n)?on.delete(n):on.add(n);draw()};$("filters").append(b)}
+const KIDS={"Early Years":["EY"],"KS1":["KS1","Primary"],"KS2":["KS2","Primary"],"KS3":["KS3","Secondary"]},kids=new Set();
+function child(name){const b=el("button",null,name);b.type="button";b.setAttribute("aria-pressed","false");b.onclick=()=>{kids.has(name)?kids.delete(name):kids.add(name);b.setAttribute("aria-pressed",kids.has(name));
+["EY","KS1","KS2","KS3","Primary","Secondary"].forEach(x=>on.delete(x));kids.forEach(k=>KIDS[k].forEach(x=>on.add(x)));on.add("Specialists");draw()};$("kids").append(b)}
+function card(p){const e=el("div","ev");e.style.setProperty("--c",G[p.a[0]]);e.append(el("div","soft",`${fmt(new Date(p.d+"T12:00"),{weekday:"short",day:"numeric",month:"short"})} · ${p.h} · ${p.a.join(", ")}`),el("strong",null,p.t));const m=el("div","msg",p.m),b=el("button","more","See more");b.type="button";b.hidden=true;b.setAttribute("aria-expanded","false");
+b.onclick=()=>{const o=m.classList.toggle("open");b.textContent=o?"See less":"See more";b.setAttribute("aria-expanded",o)};
+new ResizeObserver(()=>{if(!m.classList.contains("open")&&m.clientHeight)b.hidden=m.scrollHeight<=m.clientHeight+1}).observe(m);e.append(m,b);if(p.link){const a=el("a","lnk",p.link);a.href=p.link;a.target="_blank";a.rel="noopener";e.append(a)}
+if(p.img&&p.img.length){const g=el("div","shots");p.img.forEach(src=>{const i=el("img");i.src=src;i.alt="Photo attached to "+p.t;g.append(i)});e.append(g)}return e}
+function draw(){const list=mine(),on_=d=>list.filter(p=>p.d===iso(d)),cal=$("cal");cal.textContent="";
+$("count").textContent=`· ${on.size} selected`;$("dots").textContent="";on.forEach(n=>{const i=el("i");i.style.background=G[n];$("dots").append(i)});
+[...$("filters").children].forEach(b=>b.hidden=b.dataset.n.startsWith("Form")&&!on.has(b.dataset.n));
+[...$("filters").children].forEach(b=>b.setAttribute("aria-pressed",on.has(b.dataset.n)));
+if(page==="Posts"){const m=view==="Month",a=m?new Date(cur.getFullYear(),cur.getMonth(),1):view==="Week"?monday(cur):cur,z=m?new Date(cur.getFullYear(),cur.getMonth()+1,0):view==="Week"?add(a,6):a;
+$("label").textContent=m?fmt(cur,{month:"long",year:"numeric"}):view==="Week"?`Week of ${fmt(a,{day:"numeric",month:"long"})}`:fmt(cur,{weekday:"long",day:"numeric",month:"long"});
+const sel=list.filter(p=>p.d>=iso(a)&&p.d<=iso(z));cal.append(el("div","soft",`${sel.length} ${sel.length===1?"post":"posts"}, by event date`));sel.forEach(p=>cal.append(card(p)));if(!sel.length)cal.append(el("div","ev","No posts in this period. Use the arrows to look elsewhere."))}
+else if(view==="Month"){$("label").textContent=fmt(cur,{month:"long",year:"numeric"});const g=el("div","month");"Mon Tue Wed Thu Fri Sat Sun".split(" ").forEach(x=>g.append(el("div","soft",x)));
+const first=monday(new Date(cur.getFullYear(),cur.getMonth(),1));
+for(let i=0;i<42;i++){const d=add(first,i),ev=on_(d),b=el("button","cell"+(d.getMonth()!==cur.getMonth()?" off":"")+(iso(d)===iso(START)?" sel":"")+(closed(d)?" shut":""),d.getDate());if(closed(d))b.title=closed(d);b.setAttribute("aria-label",`${fmt(d,{day:"numeric",month:"long"})}, ${ev.length} events${closed(d)?", no school: "+closed(d):""}`);ev.forEach(p=>{const c=el("span","chip",p.t);c.style.setProperty("--c",G[p.a[0]]);b.append(c)});b.onclick=()=>{cur=d;setView("Day")};g.append(b)}cal.append(g)}
+else{const days=view==="Week"?[...Array(7)].map((_,i)=>add(monday(cur),i)):[cur];$("label").textContent=view==="Week"?`Week of ${fmt(days[0],{day:"numeric",month:"long"})}`:fmt(cur,{weekday:"long",day:"numeric",month:"long"});
+days.forEach(d=>{const s=el("div","day");if(view==="Week")s.append(el("h3",null,fmt(d,{weekday:"long",day:"numeric"})));if(closed(d))s.append(el("div","soft","No school · "+closed(d)));const ev=on_(d);ev.forEach(p=>s.append(card(p)));if(!ev.length)s.append(el("div","soft","Nothing scheduled"));cal.append(s)})}
+}
+function setView(v){view=v;[...$("views").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===v));draw()}
+["Day","Week","Month"].forEach(v=>{const b=el("button",null,v);b.onclick=()=>setView(v);$("views").append(b)});
+const step=n=>{cur=view==="Month"?new Date(cur.getFullYear(),cur.getMonth()+n,1):add(cur,n*(view==="Week"?7:1));draw()};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);$("home").onclick=()=>{cur=new Date(START);draw()};
+Object.keys(G).forEach(n=>{const lock=n==="Whole school"||n.startsWith("Form");if(n==="Whole school")on.add(n);tile(n,lock);toggle($("aud"),n,pick,n)});
+$("new").onclick=()=>{$("form").hidden=!$("form").hidden};
+$("pf").onsubmit=e=>{e.preventDefault();if(!pick.size){$("err").textContent="Choose at least one audience.";return}const link=$("ln").value.trim(),files=[...$("ph").files];
+if(link&&!/^https?:\/\//i.test(link)){$("err").textContent="Links must start with https://";return}
+if(files.length>4){$("err").textContent="Choose up to 4 photos.";return}
+$("err").textContent="";const p=P([...pick],$("d").value,$("h").value,$("t").value,$("m").value);p.n=posts.length;p.link=link;p.img=files.map(x=>URL.createObjectURL(x));posts.push(p);cur=new Date(p.d+"T00:00");$("form").hidden=true;$("t").value=$("m").value=$("ln").value=$("ph").value="";setView("Day")};
+const ICON={Child:"M12 4a4 4 0 1 0 .1 0M4 21c0-5 4-7 8-7s8 2 8 7",Posts:"M4 5h16M4 12h16M4 19h10",Calendar:"M4 6h16v14H4zM4 10h16M8 3v5M16 3v5",Platforms:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z","School AI":"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",Account:"M12 9a3 3 0 1 0 .1 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2M12 6a6 6 0 1 0 .1 0"};
+function go(n){page=n;[...$("pages").querySelectorAll("button[data-p]")].forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===n));$("title").textContent=n;const d=n==="Posts"||n==="Calendar";$("main").hidden=!d;$("feeds").hidden=n==="Platforms"||n==="Child"||n==="Account";$("platforms").hidden=n!=="Platforms";$("child").hidden=n!=="Child";$("account").hidden=n!=="Account";$("viewing").hidden=n!=="Posts"&&n!=="Calendar";$("ai").hidden=n!=="School AI";$("new").hidden=!d;$("form").hidden=true;$("ans").textContent="";draw()}
+Object.entries(ICON).forEach(([n,path])=>{const b=el("button");b.dataset.p=n;b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${n}</span>`;b.onclick=()=>go(n);$("pages").append(b)});
+[["SOCS","Clubs, fixtures and activities","","#7ff0d2","M9 21a7 7 0 1 0 14 0 7 7 0 1 0-14 0M12 11l4-5 4 5"],["iSAMS Parent Portal","Reports and pupil information","","#7cc4ff","M8 25V13a8 8 0 0 1 16 0v12M13 25v-6h6v6"],["IGSP","Academic information","","#ffd166","M7 24v-6M13 24v-10M19 24v-7M25 24V9M7 12l6-5 6 4 6-6"],["Classlist","Parent network","","#ffab73","M16 8a3 3 0 1 0 .1 0M8 21a3 3 0 1 0 .1 0M24 21a3 3 0 1 0 .1 0M14 13l-4 8M18 13l4 8M12 24h8"]].forEach(([n,t,url,c,path])=>{const d=el("div","tile");d.style.alignItems="center";const logo=el("span");logo.style.flex="none";logo.innerHTML=`<svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="${c}"/><path d="${path}" fill="none" stroke="#0a2233" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;const a=el("div");a.style.flex="1";a.append(el("strong",null,n),el("div","soft",t));let b;if(url){b=el("a",null,"Open");b.href=url;b.target="_blank";b.rel="noopener";b.style.color="var(--hi)"}else b=el("span","soft","Link not set");d.append(logo,a,b);$("plist").append(d)});
+const DOCS=[["Uniform guide","PE kit is worn on PE days. Label all uniform with your child's name."],["Attendance policy","Report an absence before 08:30 on the first day. Holiday requests go to the Head of School."],["Trips handbook","Consent must be returned one week before a trip. Pupils bring a packed lunch and water."]];
+DOCS.forEach(([n])=>$("docs").append(el("div","tile",n)));
+function search(q){const words=q.toLowerCase().split(/\W+/).filter(w=>w.length>2&&!["when","what","the","for","are"].includes(w));const all=[...DOCS.map(([t,m])=>({t,m,doc:1})),...mine()];const hit=all.filter(p=>words.some(w=>(p.t+" "+p.m).toLowerCase().includes(w)));const a=$("ans");a.textContent="";a.append(el("div","soft",hit.length?`${hit.length} matching`:"Not found in the documents or your posts. Please contact the school office."));hit.forEach(p=>{if(!p.doc)return a.append(card(p));const e=el("div","ev");e.style.setProperty("--c","var(--hi)");e.append(el("div",null,p.m),el("div","soft","Source: "+p.t));a.append(e)})}
+["uniform","absence","trip"].forEach(w=>{const b=el("button",null,w);b.type="button";b.onclick=()=>{$("q").value=w;search(w)};$("sugg").append(b)});
+$("ask").onsubmit=e=>{e.preventDefault();search($("q").value)};
+Object.keys(KIDS).forEach(child);
+const PHASE={"1A":"KS1","4B":"KS2"};
+const CHILDREN=[{"name": "Mia", "form": "1A", "teacher": "Mr Sample", "email": "mr.sample@example.com"}, {"name": "Leo", "form": "4B", "teacher": "Ms Demo", "email": "ms.demo@example.com"}];
+CHILDREN.forEach(k=>{const d=el("div","ev");d.style.setProperty("--c",G["Form "+k.form]);const mail=el("a",null,k.email);mail.href="mailto:"+k.email;mail.style.color="var(--hi)";mail.style.overflowWrap="anywhere";
+const c=el("div");c.append(el("span","soft","Contact "),mail);const v=el("button",null,"View feed");v.style.marginTop="6px";v.onclick=()=>{$("me").value=k.form;signIn();go("Posts")};
+d.append(el("strong",null,k.name+" · "+k.form),el("div",null,"Form tutor: "+k.teacher),c,v);$("kidlist").append(d)});
+function signIn(){const forms=$("me").value.split(",");$("viewing").textContent="Showing "+CHILDREN.filter(k=>forms.includes(k.form)).map(k=>k.name+" ("+k.form+")").join(" and ");[...on].forEach(n=>{if(n!=="Management")on.delete(n)});on.add("Whole school");on.add("Specialists");forms.forEach(x=>{on.add("Form "+x);on.add(PHASE[x])});
+kids.clear();forms.forEach(x=>kids.add(PHASE[x]));[...$("kids").querySelectorAll("button")].forEach(b=>b.setAttribute("aria-pressed",kids.has(b.textContent)));draw()}
+$("me").onchange=signIn;
+const menu=el("button");menu.id="menu";menu.type="button";menu.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+function panel(open){document.querySelector(".app").classList.toggle("shut",!open);menu.setAttribute("aria-expanded",open);menu.setAttribute("aria-label",open?"Close side panel":"Open side panel");try{localStorage.setItem("panel",open?"1":"0")}catch(e){}}
+menu.onclick=()=>panel(menu.getAttribute("aria-expanded")!=="true");$("pages").prepend(menu);
+let saved="1";try{saved=localStorage.getItem("panel")??"1"}catch(e){}panel(saved==="1");
+setView("Month");go("Posts");signIn();
+</script></body></html>
