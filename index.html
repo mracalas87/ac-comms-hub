@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>School comms hub demo</title>
 <meta name="claude:search" content="A demo parent dashboard for school communications with made-up posts. Filter by phase or team, view dates by day, week or month, and add a post that appears in the calendar. Glass style design.">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#f4fbff;--soft:#b9d0dc;--glass:rgba(255,255,255,.08);--line:rgba(255,255,255,.18);--hi:#7ff0d2}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -49,6 +49,7 @@ label{font-size:12px;color:var(--soft);display:block;margin-top:8px}fieldset{bor
 </style></head><body><div class="app">
 <nav class="g" id="pages" aria-label="Sections"><strong>School hub</strong></nav>
 <main>
+<div class="row" style="gap:12px;flex-wrap:nowrap"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="#f4fbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 3l19 11v20L24 45 5 34V14z"/><path d="M11 30c4-4 9-4 13 0s9 4 13 0"/><path d="M16 24a8 8 0 0 1 16 0"/><path d="M24 9v4M13 15l3 3M35 15l-3 3"/></svg><div><div style="font:600 24px/1.2 'EB Garamond',Georgia,serif">Demo School</div><div class="soft">Fictional school</div></div></div>
 <div class="soft" style="margin-top:4px">Concept demo, not an official school service</div>
 <div class="row between"><h1 id="title">Posts</h1><button id="new">Add post</button></div>
 <div class="soft" id="viewing"></div>
